@@ -56,13 +56,14 @@ class TestSetupHook(unittest.IsolatedAsyncioTestCase):
             # Assert assert_connection_pragmas awaited once
             mock_assert_pragmas.assert_awaited_once()
 
-            # Assert load_extension awaited 4 times with four cog names
-            self.assertEqual(mock_load_ext.await_count, 4)
+            # Assert load_extension awaited 5 times with five cog names
+            self.assertEqual(mock_load_ext.await_count, 5)
             expected_cogs = [
                 "cogs.rp_commands",
                 "cogs.family_commands",
                 "cogs.moderation",
                 "cogs.behavior",
+                "cogs.privacy",
             ]
             awaited_cogs = [call.args[0] for call in mock_load_ext.await_args_list]
             self.assertEqual(awaited_cogs, expected_cogs)
