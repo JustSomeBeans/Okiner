@@ -1,6 +1,6 @@
 # Okiner Bot Documentation & Administrator Guide
 
-Last updated: November 9, 2026
+Last updated: November 27, 2026
 
 ## 1. System Overview
 
@@ -90,6 +90,7 @@ All commands work only in servers.
 | `/divorce <user>` | Everyone | End your marriage with that user. |
 | `/disown <user>` | Everyone | End a parent-child record where you are the parent. |
 | `/familytree [user]` | Everyone | Family tree image. Only people in this server appear, and at most the 40 closest relatives. |
+| `/deletemydata` | Everyone | Self-service deletion of marriages, adoptions, or RP attribution via a confirmation form with an unlock delay. Activity data is excluded. |
 
 Relationships are global: a marriage or adoption is not limited to one server.
 

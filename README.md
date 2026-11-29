@@ -115,6 +115,7 @@ All slash commands work only inside servers. Management and security commands re
 | `/divorce <user>` | Everyone | End a marriage. |
 | `/disown <user>` | Everyone | End a parent-child record. |
 | `/familytree [user]` | Everyone | Image of a member's family. Shows only people who are in this server and at most the 40 closest relatives. |
+| `/deletemydata` | Everyone | Self-service deletion of marriages, adoptions, or RP attribution via a confirmation form with an unlock delay. Activity data is excluded. |
 
 ### Moderation and Security (Crouton)
 

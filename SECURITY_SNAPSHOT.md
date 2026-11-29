@@ -1,6 +1,6 @@
 # Okiner Security Snapshot
 
-Date: November 9, 2026
+Date: November 27, 2026
 Scope: the `main` branch after the hardening merge. This replaces earlier snapshots, which contained inaccurate claims (for example that all data is guild-partitioned and that transaction helpers alone provided atomicity).
 
 ## Data model facts
@@ -19,6 +19,7 @@ Scope: the `main` branch after the hardening merge. This replaces earlier snapsh
 | Migrations | Versioned (`PRAGMA user_version`), each in one transaction with triggers dropped and recreated, a verified SQLite-API backup before any pending migration, and refusal to start on a database newer than the code. |
 | Duplicate RP entries | Unique expression index; duplicate adds and edits return a friendly message. |
 | RP creation | Type and entries written in one transaction; nothing is written before confirmation. |
+| `/deletemydata` | Modal form with checkbox selection (marriages, adoptions, RP attribution), private confirmation listing removal scope, ~5s button unlock delay enforced in callback, atomic execution via `userdata.delete_user_data` (`execute_batch`, excluding activity data), cancellation/timeout handling, and zero user IDs in logs. |
 | Honeypot | Member-only handling, wider staff exemption (owner, Administrator, Manage Server, Ban/Kick Members, Manage Messages, moderator role), role hierarchy and permission pre-checks, ban and delete handled separately, burst de-duplication, guarded log posting, thread coverage. It cannot target the log channel. |
 | Least privilege | Requested permissions reduced to what code uses (plus Ban Members, Manage Messages, Read Message History). Presence intent removed. `manage_roles` is not requested. |
 | Command errors | One central handler, guild-only check, no exception text shown to users. |
@@ -33,7 +34,7 @@ Scope: the `main` branch after the hardening merge. This replaces earlier snapsh
 
 - **Unverification sweep is not implemented.** `/enableunverification` stores a flag and says so. If implemented later it must be log-only by default, skip bots and moderators, never touch roles above the bot, rate-limit role edits, and log every action.
 - **Uploaded RP images use Discord CDN links that expire.** Durable storage is not implemented.
-- **No self-service data deletion.** Deletion is by command (`/manage_rp`, `/divorce`, `/disown`) or by request to the operator. Relationship records persist across servers until removed.
+- **Partial self-service data deletion (`/deletemydata`).** Users can delete marriages, adoptions, and RP attribution via a checkbox modal and confirmation view with an unlock delay and atomic execution. Per-server activity data is deliberately excluded (retained for security and abuse prevention until the user leaves the server or the bot is removed). Other deletion requests go to the operator by email.
 - **`/crouton setup` performs partial updates (omitted options are kept)**; use `/crouton clear` to clear the log channel, honeypot channel, verified role, and moderator role.
 - **In-flight flush race**: a batch being written at the moment a member or server is removed can re-insert one row.
 - **The cache is per process.** Running several bot processes against one database would need a different invalidation approach.
