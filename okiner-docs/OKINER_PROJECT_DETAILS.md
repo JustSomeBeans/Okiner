@@ -1,12 +1,12 @@
 # Okiner Project Technical Specification & Architecture Guide
 
-Last updated: November 9, 2026
+Last updated: November 27, 2026
 
 ## 1. Module Map
 
 ### Core modules
 - **`main.py`**: loads `.env`, creates `OkinerBot`, and defines the owner-only `oki!sync` prefix command (replies with `ctx.send`).
-- **`bot.py`**: `OkinerBot`, intents, requested permissions, invite URL helper, and `OkinerTree` (a `CommandTree` with a guild-only check and a central error handler). `setup_hook` runs migrations in a thread **before** creating the connection pool, then wires `database.set_bot`, asserts connection PRAGMAs, warns about legacy multi-marriage rows, and loads the cogs. `close()` closes the cogs first (so they can flush) and the pool afterwards.
+- **`bot.py`**: `OkinerBot`, intents, requested permissions, invite URL helper, and `OkinerTree` (a `CommandTree` with a guild-only check and a central error handler). `setup_hook` runs migrations in a thread **before** creating the connection pool, then wires `database.set_bot`, asserts connection PRAGMAs, warns about legacy multi-marriage rows, and loads the five cogs. `close()` closes the cogs first (so they can flush) and the pool afterwards.
 - **`migrations.py`**: versioned migrations on a plain `sqlite3` connection (see section 3).
 - **`database.py`**: connection init hook, query helpers, atomic write helpers, the integrity triggers, and the guild config cache.
 - **`rp_schema.sql`**: table definitions (`CREATE TABLE IF NOT EXISTS` only; no indexes, no triggers).
@@ -16,12 +16,14 @@ Last updated: November 9, 2026
 - **`checks.py`**: `has_manage_messages(interaction)` and `moderator_only()`; both use `interaction.permissions` (channel-aware).
 - **`alt_detector.py`**: scoring for `/scan`.
 - **`views.py`**: all `discord.ui` views, modals, and containers.
+- **`userdata.py`**: atomic user data deletion (`delete_user_data` runs one atomic `execute_batch` and never touches `member_behavior`).
 
 ### Cogs
 - **`cogs/rp_commands.py`**: `/rp`, `/add_rp`, `/edit_rp`, `/manage_rp`.
 - **`cogs/family_commands.py`**: `/marry`, `/divorce`, `/adopt`, `/disown`, `/familytree`.
 - **`cogs/moderation.py`**: `/crouton setup`, `/crouton clear`, `/crouton help`, `/crouton uptime`, `/scan`, `/sethoneypot`, scan allowlist, honeypot listener.
 - **`cogs/behavior.py`**: batched activity tracking, emoji and reaction counters, leaderboards, cleanup listeners.
+- **`cogs/privacy.py`**: `/deletemydata`, holding the Privacy cog, `DeleteDataModal`, and `DeleteConfirmView` (unlock delay enforced in callback, delete acknowledged before running, logs contain no user IDs).
 
 ---
 

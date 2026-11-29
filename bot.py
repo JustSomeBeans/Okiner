@@ -11,7 +11,7 @@ from __future__ import annotations
 #               discord.ext.commands → commands.Bot
 #               asqlite    → asqlite.Pool, asqlite.create_pool
 #               urllib     → urlencode  (build_invite_url)
-# Loads extension: cogs.rp_commands  (registered in setup_hook)
+# Loads extension: cogs.rp_commands, cogs.family_commands, cogs.moderation, cogs.behavior, cogs.privacy  (registered in setup_hook)
 # =============================================================================
 
 import asyncio
@@ -146,6 +146,7 @@ class OkinerBot(commands.Bot):
         await self.load_extension("cogs.family_commands")
         await self.load_extension("cogs.moderation")
         await self.load_extension("cogs.behavior")
+        await self.load_extension("cogs.privacy")
 
     async def close(self) -> None:
         await super().close()

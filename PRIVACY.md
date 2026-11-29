@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: November 7, 2026
+Last updated: November 27, 2026
 
 This policy explains what data Okiner collects, stores, and uses when it runs as a Discord bot. In short: Okiner stores only what its roleplay, family, security, and moderation features need, does not sell data, and does not share stored data with third parties for advertising, analytics, or profiling.
 
@@ -74,7 +74,7 @@ Application logs may include the bot account name and ID at startup, an invite U
 
 ## Backups
 
-Before database upgrades, Okiner writes a backup copy of the database (`rp.db.bak-<timestamp>`) on the same machine. Backups contain the same data as the database and are kept until the operator deletes them.
+Before database upgrades, Okiner writes a backup copy of the database (`rp.db.bak-<timestamp>`) on the same machine. Backups contain the same data as the database and are kept until the operator deletes them. `/deletemydata` does not alter existing backups; they are removed when the operator deletes them.
 
 ## Data Sharing and Sale
 
@@ -90,7 +90,10 @@ Okiner keeps stored data until it is removed by command, deleted by the operator
 - When Okiner is removed from a server, that server's configuration, scan channels, activity records, emoji counts, and roleplay types and entries are deleted. If the bot was offline at the time, this runs only if it receives the removal event, so contact the operator if data remains.
 - Marriage and adoption records are not tied to a server and are not deleted when a server or member leaves; they are removed by `/divorce`, `/disown`, or on request.
 - RP entries record the ID of the user who added them; this is not removed when that user leaves.
-- A self-service "delete my data" command is not currently available. Contact the operator to request deletion of data for a user or server.
+- `/deletemydata` can be used by everyone in servers. It opens a form with three checkboxes (at least one required): Marriages (your marriage record), Adoptions (adoption records where you are the parent or the child), and RP attribution (removes your user ID from roleplay entries you added; the entries and images stay).
+- After submitting, a private confirmation lists exactly what will be removed. The delete button stays locked for about 5 seconds and nothing is deleted until it is pressed. Cancelling, timing out (60 seconds), or an error deletes nothing, and the bot says so. The removal is one atomic step: all selected categories are removed or none.
+- Removing a marriage also ends it for the partner, and removing adoption records detaches you from your parent and your children, which changes their family trees.
+- Per-server activity data (message counts, join and last-active timestamps, inactivity status, custom emoji counts) is not covered by `/deletemydata`. It is kept for security and abuse prevention and is removed automatically when you leave that server or the bot is removed from it. Any other request goes to the operator by email and is reviewed individually; data needed for security and abuse prevention may be retained.
 
 ## Access and Control
 
