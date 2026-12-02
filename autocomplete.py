@@ -10,11 +10,13 @@ from __future__ import annotations
 #               discord.app_commands → app_commands.Choice
 # =============================================================================
 
+import time
 import discord
 from discord import app_commands
 
 from config import EVERYONE_TARGET
 from utils import normalize_rp_type
+import recent_chat
 
 
 async def rp_type_autocomplete(
@@ -75,6 +77,28 @@ async def rp_target_autocomplete(
             continue
         members.append(member)
 
+    seen: dict[int, float] = {}
+    snap = recent_chat.snapshot(guild.id, time.time())
+    if snap:
+        viewer_id = interaction.user.id
+        channel_perms_cache: dict[int, bool] = {}
+        for member in members:
+            if member.id == viewer_id:
+                continue
+            if member.id in snap:
+                timestamp, channel_id = snap[member.id]
+                if channel_id not in channel_perms_cache:
+                    channel = guild.get_channel_or_thread(channel_id)
+                    if channel is None:
+                        channel_perms_cache[channel_id] = False
+                    else:
+                        try:
+                            channel_perms_cache[channel_id] = channel.permissions_for(interaction.user).view_channel
+                        except Exception:
+                            channel_perms_cache[channel_id] = False
+                if channel_perms_cache[channel_id]:
+                    seen[member.id] = timestamp
+
     members.sort(
         key=lambda member: (
             not (
@@ -82,6 +106,8 @@ async def rp_target_autocomplete(
                 and needle in member.display_name.lower()
                 and needle in member.name.lower()
             ),
+            0 if member.id in seen else 1,
+            -seen[member.id] if member.id in seen else 0.0,
             member.display_name.lower(),
             member.name.lower(),
         )
