@@ -7,15 +7,18 @@ from __future__ import annotations
 # Imports from: autocomplete.py → EVERYONE_TARGET, rp_target_autocomplete,
 #                                 rp_type_autocomplete
 #               checks.py       → moderator_only
+#               cogs.moderation → channel_matches_honeypot
 #               config.py       → MAX_EMBED_DESCRIPTION_LENGTH, MAX_TEXT_LENGTH,
 #                                 MAX_TYPE_LENGTH, MAX_URL_LENGTH
 #               database.py     → execute_query, fetch_one, fetch_column,
 #                                 rp_type_exists, add_rp_type, add_rp_entry
+#               recent_chat     → record, forget_user, forget_guild
 #               utils.py        → PlaceholderTarget, apply_placeholders,
 #                                 build_list_messages, is_valid_image_url,
 #                                 normalize_image_url, normalize_rp_type,
 #                                 truncate_for_embed
 #               views.py        → ActionTextConfirmView
+#               time            → stdlib
 #               discord         → discord.Interaction, discord.Guild,
 #                                 discord.Member, discord.Embed, discord.Color,
 #                                 discord.AllowedMentions, discord.HTTPException
@@ -24,21 +27,24 @@ from __future__ import annotations
 #                                 AppCommandError, MissingPermissions,
 #                                 NoPrivateMessage, CommandOnCooldown
 #               discord.ext.commands → commands.Bot, commands.Cog
-#               logging, random, re → stdlib
+#               logging, random, re, time, sqlite3 → stdlib
 # =============================================================================
 
 import logging
 import random
 import re
 import sqlite3
+import time
 
 import discord
 from discord import app_commands
 from discord.ext import commands
 
 import database
+import recent_chat
 from autocomplete import rp_target_autocomplete, rp_type_autocomplete
 from checks import moderator_only
+from cogs.moderation import channel_matches_honeypot
 from config import (
     EVERYONE_TARGET,
     MAX_EMBED_DESCRIPTION_LENGTH,
@@ -115,6 +121,42 @@ class RPCommands(commands.Cog):
 
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
+
+    @commands.Cog.listener()
+    async def on_message(self, message: discord.Message) -> None:
+        try:
+            if message is None or message.guild is None or message.author.bot or message.webhook_id is not None:
+                return
+            config = await database.get_guild_config(message.guild.id)
+            if config and config.honeypot_channel_id and channel_matches_honeypot(message.channel, config.honeypot_channel_id):
+                return
+            recent_chat.record(
+                message.guild.id,
+                message.author.id,
+                message.channel.id,
+                message.created_at.timestamp(),
+                time.time(),
+            )
+        except Exception:
+            logging.exception("Failed to track recent chat")
+
+    @commands.Cog.listener()
+    async def on_member_remove(self, member: discord.Member) -> None:
+        try:
+            if member is None or getattr(member, "guild", None) is None:
+                return
+            recent_chat.forget_user(member.guild.id, member.id)
+        except Exception:
+            logging.exception("Failed to handle member remove recent chat cleanup")
+
+    @commands.Cog.listener()
+    async def on_guild_remove(self, guild: discord.Guild) -> None:
+        try:
+            if guild is None or getattr(guild, "id", None) is None:
+                return
+            recent_chat.forget_guild(guild.id)
+        except Exception:
+            logging.exception("Failed to handle guild remove recent chat cleanup")
 
     # ------------------------------------------------------------------ #
     #  Shared RP helpers                                                 #

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: November 27, 2026
+Last updated: December 2, 2026
 
 This policy explains what data Okiner collects, stores, and uses when it runs as a Discord bot. In short: Okiner stores only what its roleplay, family, security, and moderation features need, does not sell data, and does not share stored data with third parties for advertising, analytics, or profiling.
 
@@ -52,6 +52,7 @@ Okiner reads some Discord data at runtime so commands work, and does not save it
 - Server member lists for autocomplete and lookup.
 - Interaction, modal, select, and button data for guided flows, and message references for temporary buttons.
 - For `/scan`: the target's account creation date, avatar state, and similar public profile information used to compute a trust score. Scan results are shown in Discord and are **not** stored.
+- For `/rp` target autocomplete: Okiner keeps in memory only, per server, each recent chatter's user ID plus the time and channel of their most recent message, so it can suggest members who chatted most recently first. Messages by bots, webhooks, in direct messages, or in the honeypot channel are ignored. At most the 200 most recent chatters are kept per server, for at most 24 hours; an entry is also removed when the member leaves the server or the bot is removed from it, and everything is lost when the bot restarts. A message only counts toward someone's suggestions if that person can see its channel, and a member's own messages never move them up in their own list. Nothing is written to the database or to backups, and message content is not read or kept. This is separate from the per-server activity data described above.
 
 Gateway intents used: Server Members and Message Content. The Presence Intent is not used, and Okiner does not read or store online status.
 

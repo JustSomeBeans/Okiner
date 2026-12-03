@@ -1,6 +1,6 @@
 # Okiner Project Technical Specification & Architecture Guide
 
-Last updated: November 27, 2026
+Last updated: December 2, 2026
 
 ## 1. Module Map
 
@@ -12,14 +12,15 @@ Last updated: November 27, 2026
 - **`rp_schema.sql`**: table definitions (`CREATE TABLE IF NOT EXISTS` only; no indexes, no triggers).
 - **`config.py`**: constants (length limits, case names, database path).
 - **`utils.py`**: placeholder substitution, image URL checks, truncation, list chunking.
-- **`autocomplete.py`**: RP type and target autocomplete (LIKE wildcards escaped).
+- **`autocomplete.py`**: RP type and target autocomplete (LIKE wildcards escaped; reads recent chat cache per server).
+- **`recent_chat.py`**: bounded per-guild in-memory store with 24-hour expiry.
 - **`checks.py`**: `has_manage_messages(interaction)` and `moderator_only()`; both use `interaction.permissions` (channel-aware).
 - **`alt_detector.py`**: scoring for `/scan`.
 - **`views.py`**: all `discord.ui` views, modals, and containers.
 - **`userdata.py`**: atomic user data deletion (`delete_user_data` runs one atomic `execute_batch` and never touches `member_behavior`).
 
 ### Cogs
-- **`cogs/rp_commands.py`**: `/rp`, `/add_rp`, `/edit_rp`, `/manage_rp`.
+- **`cogs/rp_commands.py`**: `/rp`, `/add_rp`, `/edit_rp`, `/manage_rp` (records messages and clears entries on member and guild removal).
 - **`cogs/family_commands.py`**: `/marry`, `/divorce`, `/adopt`, `/disown`, `/familytree`.
 - **`cogs/moderation.py`**: `/crouton setup`, `/crouton clear`, `/crouton help`, `/crouton uptime`, `/scan`, `/sethoneypot`, scan allowlist, honeypot listener.
 - **`cogs/behavior.py`**: batched activity tracking, emoji and reaction counters, leaderboards, cleanup listeners.
