@@ -4,7 +4,7 @@ Okiner is a Python Discord bot for roleplay, family relationships, community eng
 
 Features:
 
-- Configurable roleplay pools with case-specific text (standard, selfcase, nullcase), image rotation, member autocomplete, and temporary "RP back" buttons.
+- Configurable roleplay pools with case-specific text (standard, selfcase, nullcase), image rotation, member autocomplete, and temporary "RP back" buttons. Target autocomplete suggests members who chatted most recently first (your own messages never move you up), then alphabetically.
 - Marriage proposals, divorce, adoption, disowning, and a family tree image.
 - Native alt/trust analysis (`/scan`), server configuration, and a honeypot channel that bans non-staff who post in it.
 - Message activity tracking and custom emoji / reaction leaderboards.

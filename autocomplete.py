@@ -6,6 +6,9 @@ from __future__ import annotations
 # Imported by:  cogs/rp_commands.py → rp_type_autocomplete,
 #                                     rp_target_autocomplete, EVERYONE_TARGET
 # Imports from: utils.py            → normalize_rp_type
+#               recent_chat         → snapshot (per-guild in-memory recency; no database)
+#               config.py           → EVERYONE_TARGET
+#               time                → stdlib
 #               discord             → discord.Interaction, discord.Member
 #               discord.app_commands → app_commands.Choice
 # =============================================================================

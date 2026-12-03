@@ -1,6 +1,6 @@
 # Okiner Security Snapshot
 
-Date: November 27, 2026
+Date: December 2, 2026
 Scope: the `main` branch after the hardening merge. This replaces earlier snapshots, which contained inaccurate claims (for example that all data is guild-partitioned and that transaction helpers alone provided atomicity).
 
 ## Data model facts
@@ -27,6 +27,7 @@ Scope: the `main` branch after the hardening merge. This replaces earlier snapsh
 | `/crouton setup` & `/crouton clear` | Partial updates (omitted options kept) via single upsert, and administrator clearing of log channel, honeypot channel, verified role, and moderator role via `database.execute_write` + `invalidate_guild_config`. Rejects @everyone, managed verified role, unusable log channel, and log channel equal to the honeypot channel. |
 | Output safety | Single-pass placeholders, escaped display names, scoped mentions, action text truncated safely, backticks neutralized in the manager. |
 | Abuse limits | 30 second cooldown and one pending proposal per pair for `/marry` and `/adopt`; double-click guards on proposals and RP back; `/familytree` capped at 40 nodes and rendered off the event loop. |
+| RP target autocomplete | Per-guild bounded in-memory store (max 200 chatters per server, 24h expiry, cleared on member leave, bot removal and restart), ignoring bot, webhook, direct message, and honeypot messages; a message only ranks someone if the viewer can see its channel, and the viewer's own messages never rank themselves; nothing persisted or written to database/backups. |
 | Performance | Guild config cache; activity counters batched into one transaction every 15 seconds and flushed at shutdown. |
 | Data retention | Member activity removed when a member leaves; all server data removed when the bot is removed from a server. |
 

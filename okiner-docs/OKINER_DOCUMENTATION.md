@@ -1,6 +1,6 @@
 # Okiner Bot Documentation & Administrator Guide
 
-Last updated: November 27, 2026
+Last updated: December 2, 2026
 
 ## 1. System Overview
 
@@ -81,7 +81,7 @@ All commands work only in servers.
 
 | Command | Permission | Description |
 |---|---|---|
-| `/rp <type> [target]` | Everyone | Run an RP interaction. Picks the standard, selfcase, or nullcase pool, fills placeholders, and may attach an "RP back" button for the target. |
+| `/rp <type> [target]` | Everyone | Run an RP interaction. Picks the standard, selfcase, or nullcase pool, fills placeholders, and may attach an "RP back" button for the target. Target autocomplete suggests members who chatted most recently first (your own messages never move you up), then alphabetically. |
 | `/add_rp <type> [image_url] [image_file]` | Manage Messages | Guided creation of a type. Exactly one of image URL or upload is required. Uploaded images use Discord CDN links that can expire, so a hosted URL is more durable. |
 | `/edit_rp <type>` | Manage Messages | Add an image, text, or action text to an existing type. Duplicates are rejected. |
 | `/manage_rp` | Manage Messages | Browse, edit, and delete entries or whole types. With more than 25 types the type list is paged. Image entries are shown as previews. |
